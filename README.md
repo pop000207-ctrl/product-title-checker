@@ -141,6 +141,38 @@ curl -X POST https://받은-URL.onrender.com/check \
   (RapidAPI 리스팅 초반 테스트 단계에서는 괜찮지만, 실제 유료 사용자가 늘면 유료 플랜 고려 필요)
 - 무료 티어는 월 750시간 제공 (사실상 상시 구동 가능한 수준)
 
+## Connect via MCP (for AI agents)
+
+This API is automatically exposed as an MCP (Model Context Protocol) server through
+RapidAPI, so AI agents (Claude, Cursor, etc.) can call it directly as a tool without
+custom integration code.
+
+Add this to your MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "Product Title Checker": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.rapidapi.com",
+        "--header", "x-api-host: product-title-checker.p.rapidapi.com",
+        "--header", "x-api-key: YOUR_RAPIDAPI_KEY"
+      ]
+    }
+  }
+}
+```
+
+Replace `YOUR_RAPIDAPI_KEY` with your own key. Get one by subscribing (free tier
+available) at [RapidAPI](https://rapidapi.com/pop000207/api/product-title-checker).
+
+Once connected, you can ask your AI agent things like:
+> "Check if this product title is valid for Amazon: 'Wireless Earbuds Best Deal!!!'"
+
+and it will call `/check` automatically and return a structured, deterministic result.
+
 ## 파일 구조
 
 ```
@@ -149,5 +181,6 @@ title_checker/
 ├── rules.py       # 규칙 정의 및 검증 로직 (출처는 이 README 참고)
 ├── requirements.txt
 ├── render.yaml     # Render 배포 설정 (Blueprint)
+├── logo.png        # RapidAPI 리스팅용 로고
 └── README.md
 ```
