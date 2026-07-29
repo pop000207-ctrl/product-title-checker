@@ -3,6 +3,7 @@ Product Title Checker API
 규칙 기반 상품명 검증 API (Amazon / eBay). AI/LLM 미사용 — 100% 결정적 응답.
 """
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from typing import Literal
 
@@ -34,6 +35,30 @@ def root():
     }
 
 
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots_txt():
+    return """User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+Sitemap: https://product-title-checker.onrender.com/openapi.json
+"""
+
+
 @app.post("/check")
 def check_title(req: TitleCheckRequest):
     try:
@@ -53,3 +78,4 @@ def check_titles_batch(req: BatchTitleCheckRequest):
         "valid_count": sum(1 for r in results if r["valid"]),
         "results": results,
     }
+
